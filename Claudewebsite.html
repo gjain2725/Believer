@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💪 My Gym Schedule</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080810;--surface:#10101c;--surface2:#16162a;--border:#22223a;
+  --text:#eeeef8;--muted:#66667a;
+  --chest:#4f8ef7;--tri:#a855f7;--sho:#f59e0b;--legs:#22c55e;
+  --back:#ef4444;--bi:#06b6d4;--abs:#f97316;--cardio:#ec4899;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(135deg,#0d0d2b,#0f3460,#1a0533);padding:28px 20px 20px;text-align:center;border-bottom:2px solid var(--abs);position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(249,115,22,.15),transparent 70%);pointer-events:none}
+.hdr h1{font-size:clamp(1.6rem,5vw,2.8rem);font-weight:900;background:linear-gradient(135deg,#ff6b35,#ffd700,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;z-index:1;letter-spacing:2px}
+.hdr p{color:var(--muted);font-size:.85rem;margin-top:6px;position:relative;z-index:1}
+.cycle-row{display:flex;gap:8px;justify-content:center;margin-top:14px;position:relative;z-index:1}
+.cyc-btn{padding:7px 22px;border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:100px;cursor:pointer;font-size:.8rem;font-weight:700;letter-spacing:.5px;transition:all .25s}
+.cyc-btn.on{background:var(--abs);border-color:var(--abs);color:#fff;box-shadow:0 0 18px rgba(249,115,22,.4)}
+
+/* ── DAY NAV ── */
+.day-nav{background:var(--surface);display:flex;gap:8px;padding:14px 16px;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none}
+.day-nav::-webkit-scrollbar{display:none}
+.d-btn{flex-shrink:0;min-width:78px;padding:10px 14px;border:1.5px solid var(--border);background:transparent;color:var(--muted);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s;font-size:.78rem}
+.d-btn span{display:block;font-weight:700}
+.d-btn small{display:block;font-size:.62rem;opacity:.65;margin-top:2px}
+.d-btn:hover{border-color:rgba(249,115,22,.4);color:var(--text)}
+.d-btn.on{background:var(--abs);border-color:var(--abs);color:#fff}
+.d-btn.rest-day{opacity:.4;cursor:default}
+
+/* ── MAIN ── */
+.main{max-width:1200px;margin:0 auto;padding:24px 20px}
+
+/* ── DAY SUMMARY BANNER ── */
+.day-banner{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.day-banner .day-icon{font-size:2rem}
+.day-banner h2{font-size:1.25rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.day-banner p{color:var(--muted);font-size:.8rem;margin-top:2px}
+.total-pill{margin-left:auto;background:rgba(249,115,22,.12);color:var(--abs);border:1px solid rgba(249,115,22,.3);padding:6px 14px;border-radius:100px;font-size:.75rem;font-weight:700}
+
+/* ── MUSCLE SECTION ── */
+.m-section{margin-bottom:28px}
+.m-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.m-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.m-title{font-size:1.15rem;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.m-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.set-pill{margin-left:auto;padding:4px 12px;border-radius:100px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+
+/* ── MUSCLE DIAGRAM (SVG badge) ── */
+.m-diagram{width:70px;height:110px;flex-shrink:0}
+
+/* ── EXERCISE GRID ── */
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+
+/* ── EXERCISE CARD ── */
+.ex-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;transition:transform .18s,border-color .18s,box-shadow .18s;position:relative;overflow:hidden}
+.ex-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.ex-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.ex-num{font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ex-emoji{font-size:2rem;display:block;margin-bottom:8px;line-height:1}
+.ex-name{font-size:.88rem;font-weight:700;line-height:1.35;margin-bottom:8px}
+.ex-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:3px 8px;border-radius:6px;font-size:.68rem;font-weight:600;background:rgba(255,255,255,.05);color:var(--muted)}
+.tag.s{color:#7eb8f7}
+.tag.r{color:#c084fc}
+.tag.t{color:#86efac;font-size:.63rem}
+
+/* ── DIVIDER ── */
+.divider{border:none;height:1px;background:var(--border);margin:24px 0}
+
+/* ── CARDIO SECTION ── */
+.cardio-wrap{background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(168,85,247,.05));border:1px solid rgba(236,72,153,.2);border-radius:16px;padding:20px}
+.abs-wrap{background:linear-gradient(135deg,rgba(249,115,22,.08),rgba(239,68,68,.05));border:1px solid rgba(249,115,22,.2);border-radius:16px;padding:20px;margin-bottom:20px}
+
+/* ── REST DAY ── */
+.rest-wrap{text-align:center;padding:80px 20px}
+.rest-wrap .big{font-size:5rem;margin-bottom:16px}
+.rest-wrap h2{font-size:2rem;font-weight:900;color:var(--muted)}
+.rest-wrap p{color:var(--muted);margin-top:10px;font-size:.9rem}
+
+/* ── MUSCLE ANATOMY BADGE ── */
+.anatomy-badge{display:flex;align-items:center;justify-content:center}
+
+/* ── ROTATION NOTE ── */
+.rotation-note{background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.2);border-radius:10px;padding:10px 16px;font-size:.75rem;color:#67e8f9;margin-bottom:20px}
+.rotation-note strong{color:#22d3ee}
+
+@media(max-width:600px){
+  .ex-grid{grid-template-columns:1fr 1fr}
+  .main{padding:16px}
+  .day-banner .total-pill{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <h1>⚡ MY GYM SCHEDULE</h1>
+  <p>6-Day Strength Program · Daily Abs · Cardio Finisher · 2-Week Rotation</p>
+  <div class="cycle-row">
+    <button class="cyc-btn on" id="c1" onclick="setCycle(1)">CYCLE WEEK 1</button>
+    <button class="cyc-btn" id="c2" onclick="setCycle(2)">CYCLE WEEK 2</button>
+  </div>
+</header>
+
+<nav class="day-nav" id="dayNav"></nav>
+<main class="main" id="app"></main>
+
+<script>
+// ═══════════════════════════════ DATA ═══════════════════════════════
+
+const META = {
+  chest:   {c:'#4f8ef7', bg:'rgba(79,142,247,.13)',  icon:'🫁', svg:'chest',  label:'Chest'},
+  tri:     {c:'#a855f7', bg:'rgba(168,85,247,.13)',  icon:'💪', svg:'tri',    label:'Triceps'},
+  sho:     {c:'#f59e0b', bg:'rgba(245,158,11,.13)',  icon:'🏋️', svg:'sho',    label:'Shoulders'},
+  legs:    {c:'#22c55e', bg:'rgba(34,197,94,.13)',   icon:'🦵', svg:'legs',   label:'Legs'},
+  back:    {c:'#ef4444', bg:'rgba(239,68,68,.13)',   icon:'🔙', svg:'back',   label:'Back'},
+  bi:      {c:'#06b6d4', bg:'rgba(6,182,212,.13)',   icon:'💪', svg:'bi',     label:'Biceps'},
+  abs:     {c:'#f97316', bg:'rgba(249,115,22,.13)',  icon:'🔥', svg:'abs',    label:'Abs / Core'},
+  cardio:  {c:'#ec4899', bg:'rgba(236,72,153,.13)',  icon:'🏃', svg:'cardio', label:'Cardio Finisher'},
+};
+
+// [name, sets, reps, emoji, tip]
+const EX = {
+  chest:{
+    A:[
+      ['Flat Barbell Bench Press','4','8–10','🏋️','Keep shoulder blades retracted'],
+      ['Incline Dumbbell Press','4','10–12','↗️','45° incline, elbows at 45°'],
+      ['Cable Chest Flyes (Mid)','3','12–15','🔄','Full stretch, squeeze at peak'],
+      ['Chest Dips','3','10–12','⬇️','Lean forward to hit pecs'],
+      ['Push-up Burnout','2','Failure','⬆️','Squeeze chest at top'],
+    ],
+    B:[
+      ['Incline Barbell Bench Press','4','8–10','↗️','30° incline targets upper chest'],
+      ['Decline Dumbbell Press','4','10–12','↘️','Deeper pec stretch'],
+      ['Pec Deck Machine','3','12–15','🔄','Pause & squeeze at peak'],
+      ['Wide-grip Push-ups','3','15–20','⬆️','Hands outside shoulder width'],
+      ['Dumbbell Pullovers','3','12','🌊','Feel the ribcage expand'],
+    ],
+    C:[
+      ['Dumbbell Flat Bench Press','4','8–10','🏋️','Neutral spine, feet flat'],
+      ['Low-to-High Cable Flyes','4','12–15','📈','Pulls from low → high = upper chest'],
+      ['Chest Press Machine','3','12–15','🖥️','3-second negative'],
+      ['Diamond Push-ups','3','12–15','💎','Hands form a diamond shape'],
+      ['Svend Press','3','12','🤏','Squeeze plates hard throughout'],
+    ],
+    D:[
+      ['Decline Barbell Bench Press','4','8–10','↘️','Lower pec / thickness focus'],
+      ['High-to-Low Cable Crossover','4','12–15','📉','Cross hands at bottom'],
+      ['Dumbbell Flyes','3','12–15','🦅','Slight bend in elbows'],
+      ['Close-grip Incline Push-ups','3','15','⬆️','Inner chest + tricep finisher'],
+      ['Landmine Press','3','10','🚀','Drive through the heel of palm'],
+    ],
+  },
+  tri:{
+    A:[
+      ['Cable Tricep Pushdown (Bar)','4','10–12','⬇️','Elbows glued to sides'],
+      ['Skull Crushers (EZ Bar)','4','8–10','💀','Lower bar behind head for stretch'],
+      ['Close-grip Bench Press','3','8–10','🏋️','Hands shoulder-width apart'],
+      ['Overhead DB Extension','3','12','☝️','Full stretch at top'],
+      ['Tricep Dips','3','Failure','⬇️','Keep torso upright'],
+    ],
+    B:[
+      ['Rope Pushdown','4','12–15','🪢','Spread rope at bottom for squeeze'],
+      ['Lying Tricep Extension','4','10–12','↗️','Bar clears the forehead'],
+      ['JM Press','3','8–10','🏋️','Hybrid of press and skull crusher'],
+      ['Single-arm OH Extension','3','12','☝️','One arm at a time, full range'],
+      ['Bench Dips','3','Failure','🪑','Plate on lap for added load'],
+    ],
+    C:[
+      ['Reverse-grip Cable Pushdown','4','12–15','🔃','Underhand activates long head'],
+      ['Dumbbell Skull Crushers','4','10–12','💀','Neutral grip, elbows in'],
+      ['Tricep Kickbacks','3','15','🦵','Elbow stays high, full extension'],
+      ['Diamond Push-ups','3','12–15','💎','Compound burnout finisher'],
+      ['Tate Press','3','12','📐','Elbows flare wide at bottom'],
+    ],
+    D:[
+      ['V-bar Pushdown','4','12–15','✌️','Control at bottom of movement'],
+      ['Incline Skull Crushers','4','10–12','📐','Extra stretch due to incline'],
+      ['Two-hand DB OH Extension','3','12','☝️','Both hands cup one dumbbell'],
+      ['Cable OH Extension (Rope)','3','12','🔄','Rope attachment, face away'],
+      ['Close-grip Push-ups','3','Failure','⬆️','Final burner'],
+    ],
+  },
+  sho:{
+    A:[
+      ['Barbell Overhead Press','4','8–10','🏋️','Brace core, bar in front'],
+      ['Dumbbell Lateral Raises','4','12–15','↔️','Lead with elbows, not wrists'],
+      ['Dumbbell Front Raises','3','12–15','⬆️','Alternate arms, no swinging'],
+      ['Rear Delt DB Flyes','3','15','🦅','Bent-over, elbows slightly bent'],
+      ['Face Pulls (Cable)','3','15','😤','Rope to face, external rotation'],
+    ],
+    B:[
+      ['Dumbbell Shoulder Press','4','10–12','🏋️','Seated or standing, full ROM'],
+      ['Cable Lateral Raises','4','12–15','↔️','Low pulley, constant tension'],
+      ['Arnold Press','3','10–12','🔄','Rotate palms as you press up'],
+      ['Reverse Pec Deck','3','15','🔙','Rear delts, squeeze at peak'],
+      ['Upright Rows','3','10–12','⬆️','Elbows above wrists at top'],
+    ],
+    C:[
+      ['Seated Smith Machine Press','4','8–10','🔒','Controlled 3-sec negative'],
+      ['Plate Front Raises','3','12–15','🍽️','Arms straight, 45° pause'],
+      ['Bent-over Lateral Raises','4','15','🏊','Chest on incline bench for support'],
+      ['Cable Front Raises','3','12','🔄','Cable maintains tension at top'],
+      ['Band Pull-Aparts','3','20','🎀','Squeeze scapulas together'],
+    ],
+    D:[
+      ['Machine Shoulder Press','4','12–15','🖥️','Adjust seat so handles are at shoulder level'],
+      ['Leaning Lateral Raises','4','15','↔️','Hold cable, lean away for stretch'],
+      ['Single-arm Cable Front Raise','3','12','☝️','Each side, slow controlled'],
+      ['Face Pulls + External Rotation','3','15','😤','Elbows at 90° throughout'],
+      ['Landmine Lateral Raise','3','15','🚀','Neutral shoulder, plate grip'],
+    ],
+  },
+  legs:{
+    A:[
+      ['Barbell Back Squats','4','8–10','🦵','Knees track toes, chest tall'],
+      ['Leg Press','4','10–12','🦵','Feet hip-width, full depth'],
+      ['Romanian Deadlift','3','10–12','🏋️','Hip hinge, soft knee bend'],
+      ['Leg Curl Machine','3','12–15','🔄','Full extension at bottom'],
+      ['Standing Calf Raises','4','15–20','⬆️','Full stretch at bottom each rep'],
+    ],
+    B:[
+      ['Front Squats','4','8–10','🦵','Elbows high, upright torso'],
+      ['Hack Squats','4','10–12','🏔️','Low stance for quad focus'],
+      ['Walking Lunges','3','12 each','🚶','Long stride, knee hovers floor'],
+      ['Seated Leg Curl','3','12–15','💺','Toes pointed down'],
+      ['Seated Calf Raises','4','15–20','💺','Slow & heavy with pause'],
+    ],
+  },
+  back:{
+    A:[
+      ['Wide-grip Pull-ups','4','8–10','⬆️','Dead hang to chin, slow descent'],
+      ['Barbell Bent-over Rows','4','8–10','🏋️','Row to belly button, 45° hinge'],
+      ['Seated Cable Row','3','10–12','🔄','Drive elbows back, chest up'],
+      ['Wide-grip Lat Pulldown','3','10–12','⬇️','Drive elbows toward hips'],
+      ['Single-arm DB Row','3','10–12','💪','Elbow drives back, full stretch'],
+    ],
+    B:[
+      ['Conventional Deadlift','4','5–6','🏋️','Brace hard, hips back, not down'],
+      ['T-Bar Row','4','8–10','🚂','Chest on pad, full ROM'],
+      ['Chest-supported Row','3','10–12','🛋️','Eliminates body momentum'],
+      ['Close-grip Lat Pulldown','3','10–12','⬇️','Lean back slightly, feel lats'],
+      ['Straight-arm Pushdown','3','12','⬇️','Arms straight, arc motion'],
+    ],
+    C:[
+      ['Chin-ups (Underhand)','4','8–10','⬆️','Bicep assistance adds volume'],
+      ['Pendlay Rows','4','8–10','🏋️','Bar dead-stops on floor each rep'],
+      ['Wide-grip Cable Row','3','10–12','🔄','Retract and depress scapula'],
+      ['Reverse-grip Lat Pulldown','3','10–12','🔃','Underhand, width changes emphasis'],
+      ['Meadows Row','3','10','🌿','Landmine plate-loaded row, each side'],
+    ],
+    D:[
+      ['Rack Pulls','4','6–8','🏋️','Just above knee, heavy overload'],
+      ['Single-arm Cable Row','4','10','☝️','Full stretch each rep, each side'],
+      ['Machine Rows','3','10–12','🖥️','Chest pad, squeeze scapulas'],
+      ['Single-arm Lat Pulldown','3','10–12','☝️','Each side, full ROM'],
+      ['Back Extensions','3','15','↗️','Hold at top, squeeze glutes'],
+    ],
+  },
+  bi:{
+    A:[
+      ['Barbell Bicep Curls','4','8–10','🏋️','No swinging, supinate fully'],
+      ['Alternating DB Curls','3','10–12','💪','Rotate palm up at the top'],
+      ['Hammer Curls','3','10–12','🔨','Neutral grip, brachialis focus'],
+      ['Cable Curls','3','12–15','🔄','Low pulley, constant tension'],
+      ['Concentration Curls','2','12–15','🎯','Elbow braced on inner thigh'],
+    ],
+    B:[
+      ['EZ-bar Curls','4','10–12','〰️','Reduced wrist stress'],
+      ['Incline Dumbbell Curls','3','10–12','↗️','Full stretch at bottom'],
+      ['Cross-body Hammer Curls','3','10–12','✝️','Diagonally across the body'],
+      ['Preacher Curls','3','10–12','🙏','No cheat, full extension'],
+      ['Spider Curls','2','12–15','🕷️','Chest on incline, arms hang'],
+    ],
+    C:[
+      ['Reverse Barbell Curls','4','10–12','🔃','Builds brachialis & brachioradialis'],
+      ['Seated DB Curls','3','10–12','💺','Both arms together'],
+      ['Rope Hammer Curls','3','12','🪢','Rope cable, neutral grip'],
+      ['Cable Preacher Curls','3','12','🔄','Preacher pad on cable machine'],
+      ['Bicep 21s','2','21','2️⃣1️⃣','7 bottom range / 7 top / 7 full reps'],
+    ],
+    D:[
+      ['Drag Curls','4','10–12','↑','Bar drags up torso, elbows back'],
+      ['Zottman Curls','3','10–12','🔄','Supinate up, pronate on the way down'],
+      ['Single-arm Cable Curls','3','12','☝️','Low pulley, each side'],
+      ['Machine Curls','3','12–15','🖥️','Squeeze and hold at peak'],
+      ['Wide-grip Barbell Curls','2','10–12','↔️','Targets long head'],
+    ],
+  },
+  abs:{
+    mon:[
+      ['Crunches','3','20','🔄','Exhale fully at top'],
+      ['Plank','3','60 sec','🪵','Perfect straight line head to heel'],
+      ['Hanging Leg Raises','3','12','⬆️','Posterior pelvic tilt, control swing'],
+      ['Bicycle Crunches','3','20','🚲','Slow, elbow to opposite knee'],
+      ['Russian Twists','3','20','🌀','Add weight plate for intensity'],
+    ],
+    tue:[
+      ['Hanging Knee Raises','3','15','🦵','Tuck knees to chest, hold 1 sec'],
+      ['Side Plank','3','45 sec','📐','Each side — keep hips up'],
+      ['Dead Bug','3','10','🐛','Lower back glued to floor'],
+      ['Mountain Climbers','3','30 sec','⛰️','Hips level, fast pace'],
+      ['V-ups','3','15','✌️','Legs and torso meet in middle'],
+    ],
+    wed:[
+      ['Ab Wheel Rollout','3','10','🎡','Brace abs hard, slow rollout'],
+      ['Hollow Body Hold','3','30 sec','🍌','Arms overhead, ribs down'],
+      ['Toe Touches','3','20','👆','Legs vertical, reach for toes'],
+      ['Flutter Kicks','3','30 sec','🦵','Small, rapid alternating kicks'],
+      ['Oblique Crunches','3','15 ea.','↔️','Reach hand to same-side ankle'],
+    ],
+    thu:[
+      ['Cable Crunches','3','15','🔄','Forehead to knees, heavy cable'],
+      ['Dragon Flag','3','8','🐉','Advanced — lower slowly'],
+      ['Windshield Wipers','3','10','🌊','Legs up, rotate side to side'],
+      ['Plank Hip Dips','3','20','🏊','Forearm plank, rotate hips to floor'],
+      ['Sit-ups','3','20','⬆️','Full range, feet anchored'],
+    ],
+    fri:[
+      ['Decline Sit-ups','3','15','📉','Hold plate on chest for resistance'],
+      ['L-sit Hold','3','20 sec','🪑','On parallettes or floor, legs straight'],
+      ['Cable Wood Chops','3','12 ea.','🪓','Diagonal chop, rotate torso'],
+      ['Reverse Crunches','3','15','🔄','Hips lift off floor, knees to chest'],
+      ['Stability Ball Crunches','3','20','⚽','Extra range of motion on ball'],
+    ],
+    sat:[
+      ['Hanging Leg Raises (Straight)','3','12','⬆️','Full leg extension, no swing'],
+      ['Ab Wheel from Feet','3','8','🎡','Progress from knees — advanced'],
+      ['Side Crunches','3','20 ea.','↔️','Elbow toward hip, each side'],
+      ['Plank Rows','3','10 ea.','🔄','DB in each hand, alternate rows'],
+      ['Turkish Get-up','3','5 ea.','🏋️','Slow & controlled — full body core'],
+    ],
+  },
+  cardio:[
+    ['Treadmill Decline Walk','1','10 min','🏃','20% decline · 5.6–5.8 km/h · steady pace'],
+    ['Jumping Jacks','3','30 reps','⭐','Arms fully extend overhead'],
+    ['High Knees','3','30 sec','🦵','Pump arms, keep torso upright'],
+    ['Burpees','3','10 reps','💥','Full extension at top of jump'],
+    ['Fast Crunches','3','20 reps','🔄','High tempo, steady breathing'],
+  ],
+};
+
+// SCHEDULE: groups[], sets per cycle {1:[setKeys], 2:[setKeys]}
+// absKey maps to EX.abs day
+const SCHED = {
+  monday:   {label:'Monday',   emoji:'🟠', muscles:'Chest · Triceps',     groups:['chest','tri'],   sets:{1:['A','A'], 2:['C','C']}, absKey:'mon'},
+  tuesday:  {label:'Tuesday',  emoji:'🟡', muscles:'Shoulders · Legs',    groups:['sho','legs'],    sets:{1:['A','A'], 2:['C','B']}, absKey:'tue'},
+  wednesday:{label:'Wednesday',emoji:'🟢', muscles:'Back · Biceps',       groups:['back','bi'],     sets:{1:['A','A'], 2:['C','C']}, absKey:'wed'},
+  thursday: {label:'Thursday', emoji:'🔵', muscles:'Chest · Triceps',     groups:['chest','tri'],   sets:{1:['B','B'], 2:['D','D']}, absKey:'thu'},
+  friday:   {label:'Friday',   emoji:'🟣', muscles:'Shoulders · Abs',     groups:['sho'],           sets:{1:['B'],    2:['D']},     absKey:'fri', absFocus:true},
+  saturday: {label:'Saturday', emoji:'🔴', muscles:'Back · Biceps',       groups:['back','bi'],     sets:{1:['B','B'], 2:['D','D']}, absKey:'sat'},
+  sunday:   {label:'Sunday',   emoji:'⚫', muscles:'Rest Day',             groups:[],                sets:{},                         rest:true},
+};
+
+const ABS_DAY_LABELS = {
+  mon:'Routine A – Plank & Rotation',
+  tue:'Routine B – Hanging & Kicks',
+  wed:'Routine C – Rollout & Flutter',
+  thu:'Routine D – Cable & Dragon Flag',
+  fri:'Routine E – Decline & L-sit',
+  sat:'Routine F – Leg Raise & Turkish',
+};
+
+// ═══════════════════════════════ STATE ═══════════════════════════════
+let cycle = 1;
+let day = 'monday';
+
+// ═══════════════════════════════ HELPERS ═══════════════════════════════
+function cardHtml(ex, idx, color) {
+  const [name, sets, reps, emoji, tip] = ex;
+  return `<div class="ex-card" style="border-top-color:${color}; --tc:${color}">
+    <div class="ex-num">EXERCISE ${idx+1}</div>
+    <span class="ex-emoji">${emoji}</span>
+    <div class="ex-name">${name}</div>
+    <div class="ex-tags">
+      <span class="tag s">📊 ${sets} sets</span>
+      <span class="tag r">🎯 ${reps}</span>
+      ${tip ? `<span class="tag t">💡 ${tip}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function sectionHtml(group, setKey, wrap) {
+  const m = META[group];
+  const list = EX[group]?.[setKey];
+  if (!list) return '';
+  const cards = list.map((e,i)=>cardHtml(e,i,m.c)).join('');
+  const inner = `
+    <div class="m-section">
+      <div class="m-head">
+        <div class="m-icon" style="background:${m.bg};color:${m.c}">${m.icon}</div>
+        <div>
+          <div class="m-title" style="color:${m.c}">${m.label}</div>
+          <div class="m-sub">${list.length} exercises · ${bodypartHint(group)}</div>
+        </div>
+        <span class="set-pill" style="background:${m.bg};color:${m.c};border:1px solid ${m.c}44">SET ${setKey}</span>
+      </div>
+      <div class="ex-grid">${cards}</div>
+    </div>`;
+  return wrap ? `<div class="${wrap}">${inner}</div>` : inner;
+}
+
+function absHtml(absKey) {
+  const m = META.abs;
+  const list = EX.abs[absKey];
+  const label = ABS_DAY_LABELS[absKey] || '';
+  const cards = list.map((e,i)=>cardHtml(e,i,m.c)).join('');
+  return `<hr class="divider">
+  <div class="abs-wrap">
+    <div class="m-head">
+      <div class="m-icon" style="background:${m.bg};color:${m.c}">${m.icon}</div>
+      <div>
+        <div class="m-title" style="color:${m.c}">ABS / CORE</div>
+        <div class="m-sub">Daily core work · ${label}</div>
+      </div>
+    </div>
+    <div class="ex-grid">${cards}</div>
+  </div>`;
+}
+
+function cardioHtml() {
+  const m = META.cardio;
+  const cards = EX.cardio.map((e,i)=>cardHtml(e,i,m.c)).join('');
+  return `<div class="cardio-wrap">
+    <div class="m-head">
+      <div class="m-icon" style="background:${m.bg};color:${m.c}">${m.icon}</div>
+      <div>
+        <div class="m-title" style="color:${m.c}">CARDIO FINISHER</div>
+        <div class="m-sub">After every session · ~15–20 minutes</div>
+      </div>
+    </div>
+    <div class="ex-grid">${cards}</div>
+  </div>`;
+}
+
+function bodypartHint(g) {
+  return {
+    chest:'Primary push muscle',
+    tri:'Secondary push / elbow extension',
+    sho:'All 3 deltoid heads',
+    legs:'Quads, hamstrings & calves',
+    back:'Lats, rhomboids & traps',
+    bi:'Short & long head focus',
+  }[g] || '';
+}
+
+function totalExercises(info) {
+  const setKeys = info.sets[cycle] || info.sets[1] || [];
+  let t = info.groups.reduce((acc, g, i) => acc + (EX[g]?.[setKeys[i]]?.length || 0), 0);
+  t += EX.abs[info.absKey]?.length || 0;
+  t += EX.cardio.length;
+  return t;
+}
+
+// ═══════════════════════════════ RENDER ═══════════════════════════════
+function renderNav() {
+  document.getElementById('dayNav').innerHTML = Object.entries(SCHED).map(([k,v])=>`
+    <button class="d-btn ${v.rest?'rest-day':''} ${k===day?'on':''}" id="db-${k}" onclick="setDay('${k}')">
+      <span>${v.emoji} ${v.label}</span>
+      <small>${v.muscles}</small>
+    </button>`).join('');
+}
+
+function renderDay() {
+  const info = SCHED[day];
+  if (info.rest) {
+    document.getElementById('app').innerHTML = `
+      <div class="rest-wrap">
+        <div class="big">😴</div>
+        <h2>Rest & Recover</h2>
+        <p>Recovery is where muscle is built. Sleep 7–9 hours. Stay hydrated.</p>
+        <p style="margin-top:10px;font-size:.8rem">Light walk or mobility work is perfectly fine.</p>
+      </div>`;
+    return;
+  }
+  const setKeys = info.sets[cycle] || info.sets[1];
+  const total = totalExercises(info);
+  let html = `
+    <div class="rotation-note">
+      <strong>2-Week Rotation:</strong> You are on <strong>Cycle Week ${cycle}</strong>.
+      ${cycle===1?'After 2 weeks, switch to Cycle Week 2 for fresh exercise variation.':'Switch back to Cycle Week 1 next cycle to repeat your proven exercises.'}
+    </div>
+    <div class="day-banner">
+      <div class="day-icon">${info.emoji}</div>
+      <div>
+        <h2>${info.label} — ${info.muscles}</h2>
+        <p>${info.groups.map((g,i)=>`${META[g].label} (Set ${setKeys[i]})`).join(' · ')} · Abs · Cardio</p>
+      </div>
+      <div class="total-pill">⚡ ${total} total exercises today</div>
+    </div>`;
+  info.groups.forEach((g, i) => { html += sectionHtml(g, setKeys[i]); });
+  html += absHtml(info.absKey);
+  html += `<hr class="divider">` + cardioHtml();
+  document.getElementById('app').innerHTML = html;
+}
+
+function setCycle(n) {
+  cycle = n;
+  document.getElementById('c1').classList.toggle('on', n===1);
+  document.getElementById('c2').classList.toggle('on', n===2);
+  renderDay();
+}
+
+function setDay(d) {
+  day = d;
+  document.querySelectorAll('.d-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('db-'+d)?.classList.add('on');
+  renderDay();
+}
+
+// Init
+renderNav();
+renderDay();
+</script>
+</body>
+</html>
